@@ -1,0 +1,124 @@
+db.stress_factors.updateMany(
+  {},
+  {
+    $rename: {
+      "Kindly Rate your Sleep Quality 😴": "sleep_quality",
+      "How many times a week do you suffer headaches 🤕?": "headaches_per_week",
+      "How would you rate you academic performance 👩‍🎓?": "academic_performance",
+      "how would you rate your study load?": "study_load",
+      "How many times a week you practice extracurricular activities 🎾?": "extracurricular_frequency",
+      "How would you rate your stress levels?": "stress_level"
+    }
+  }
+);
+
+db.stress_factors.updateMany(
+  {},
+  [
+    {
+      $set: {
+        sleep_quality: { $toInt: "$sleep_quality" },
+        headaches_per_week: { $toInt: "$headaches_per_week" },
+        academic_performance: { $toInt: "$academic_performance" },
+        study_load: { $toInt: "$study_load" },
+        extracurricular_frequency: { $toInt: "$extracurricular_frequency" },
+        stress_level: { $toInt: "$stress_level" }
+      }
+    }
+  ]
+);
+
+db.stress_factors.find().limit(10)
+db.stress_factors.find({ stress_level: { $gte: 4 } })
+db.stress_factors.find({ sleep_quality: { $lte: 2 } })
+db.stress_factors.find({ headaches_per_week: { $gt: 3 } })
+db.stress_factors.insertOne({
+  sleep_quality: 3,
+  headaches_per_week: 1,
+  academic_performance: 4,
+  study_load: 3,
+  extracurricular_frequency: 2,
+  stress_level: 2
+});
+db.stress_factors.findOne({ stress_level: 3 })
+db.stress_factors.updateOne(
+  { stress_level: 3 },
+  { $set: { stress_level: 5 } }
+);
+db.stress_factors.find({ stress_level: 5 })
+db.stress_factors.find({ stress_level: 3 })
+db.stress_factors.deleteOne({ stress_level: 1 })
+db.stress_factors.find({ stress_level: 1 })
+db.stress_factors.find({
+  stress_level: { $gte: 4 },
+  academic_performance: { $lte: 2 }
+});
+db.stress_factors.find({
+  sleep_quality: { $lte: 2 },
+  study_load: { $gte: 4 }
+});
+db.stress_factors.find({
+  extracurricular_frequency: { $gte: 4 }
+});
+db.stress_factors.find({
+  $or: [
+    { headaches_per_week: { $gte: 4 } },
+    { sleep_quality: { $lte: 2 } }
+  ]
+});
+db.stress_factors.find({
+  stress_level: { $gte: 2, $lte: 4 }
+});
+db.stress_factors.aggregate([
+  { $group: { _id: null, promedio_estres: { $avg: "$stress_level" } } }
+]);
+db.stress_factors.aggregate([
+  {
+    $group: {
+      _id: "$stress_level",
+      promedio_study_load: { $avg: "$study_load" },
+      cantidad_estudiantes: { $sum: 1 }
+    }
+  },
+  { $sort: { _id: 1 } }
+]);
+db.stress_factors.aggregate([
+  {
+    $group: {
+      _id: "$stress_level",
+      promedio_sueno: { $avg: "$sleep_quality" }
+    }
+  },
+  { $sort: { _id: 1 } }
+]);
+db.stress_factors.aggregate([
+  {
+    $group: {
+      _id: "$extracurricular_frequency",
+      cantidad: { $sum: 1 }
+    }
+  },
+  { $sort: { _id: 1 } }
+]);
+db.stress_factors.aggregate([
+  {
+    $group: {
+      _id: "$stress_level",
+      promedio_dolores: { $avg: "$headaches_per_week" }
+    }
+  },
+  { $sort: { _id: 1 } }
+]);
+db.stress_factors.aggregate([
+  {
+    $group: {
+      _id: "$stress_level",
+      promedio_sueno: { $avg: "$sleep_quality" },
+      promedio_carga: { $avg: "$study_load" },
+      total_estudiantes: { $sum: 1 }
+    }
+  },
+  { $sort: { _id: 1 } }
+]);
+
+
